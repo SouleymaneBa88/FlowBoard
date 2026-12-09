@@ -12,4 +12,12 @@ if (!url || !anonKey) {
  * Client Supabase unique de l'application (authentification + base de données).
  * La clé publique est faite pour le navigateur : la sécurité repose sur les règles RLS côté base.
  */
-export const supabase = createClient(url, anonKey)
+export const supabase = createClient(url, anonKey, {
+  auth: {
+    // PKCE : le code renvoyé par Google ne sert à rien sans le secret gardé par ce navigateur.
+    flowType: 'pkce',
+    detectSessionInUrl: true,
+    persistSession: true,
+    autoRefreshToken: true,
+  },
+})

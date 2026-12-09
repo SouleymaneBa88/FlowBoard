@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { AuthConfirmPage } from '@/pages/AuthConfirmPage'
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { BoardPage } from '@/pages/BoardPage'
 import { BoardsPage } from '@/pages/BoardsPage'
@@ -28,5 +29,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '/login', Component: LoginPage },
+  { path: '/auth/confirm', Component: AuthConfirmPage },
   { path: '*', Component: NotFoundPage },
 ])

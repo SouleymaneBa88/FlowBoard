@@ -8,6 +8,7 @@ Définies dans [`src/app/router.tsx`](../src/app/router.tsx) avec React Router (
 | `/boards` | `BoardsPage` | `AppLayout` | privé | Liste des tableaux |
 | `/boards/:boardId` | `BoardPage` | `AppLayout` | privé | Un tableau Kanban (`boardId` lu avec `useParams`) |
 | `/login` | `LoginPage` | aucun | public | Connexion / inscription |
+| `/auth/confirm` | `AuthConfirmPage` | aucun | public | Arrivée du lien de confirmation reçu par email (`token_hash`) |
 | `*` | `NotFoundPage` | aucun | public | 404 : retour à la page précédente ou au dashboard |
 
 Les routes privées sont enveloppées par `ProtectedRoute` : sans session, redirection vers `/login`,

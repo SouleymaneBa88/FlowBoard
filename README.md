@@ -2,20 +2,32 @@
 
 Application de gestion de projets au format Kanban, construite pour apprendre React sur un vrai produit : interface soignée, expérience accessible et code documenté.
 
-> 🚧 Projet en cours de construction (atelier 00 / 08).
+> 🚧 Projet en cours de construction (atelier 01 / 08).
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS · React Router · Zustand · TanStack Query · Supabase
+React 19 · TypeScript · Vite · Tailwind CSS · Storybook · React Router · Zustand · TanStack Query · Supabase
 
 ## Démarrer
 
 ```bash
 npm install
-npm run dev      # serveur de développement : http://localhost:5173
-npm run build    # build de production
-npm run lint     # vérification ESLint
+npm run dev               # serveur de développement : http://localhost:5173
+npm run build             # build de production
+npm run lint              # vérification ESLint
+npm run storybook         # catalogue des composants : http://localhost:6006
+npm run build-storybook   # version statique du catalogue (dossier storybook-static/)
 ```
+
+## Design system
+
+- **Tokens** : couleurs, arrondis, ombres et police sont définis une seule fois dans
+  [`src/styles/tokens.css`](src/styles/tokens.css) et exposés comme classes Tailwind
+  (`bg-surface`, `text-text-muted`, `rounded-lg`…).
+- **Thème** : clair par défaut, sombre quand la classe `.dark` est posée sur `<html>`.
+- **Storybook** : chaque composant de `src/components/ui/` a sa story
+  (`Composant.stories.tsx`) à côté de lui. La barre d'outils permet de basculer
+  entre clair et sombre, et l'onglet *Accessibility* audite chaque story.
 
 ## Structure
 

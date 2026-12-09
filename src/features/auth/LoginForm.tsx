@@ -29,11 +29,18 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-      <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        spellCheck={false}
+        maxLength={254}
+        error={errors.email?.message} {...register('email')} />
       <Input
         label="Mot de passe"
         type="password"
         autoComplete="current-password"
+        maxLength={256}
         error={errors.password?.message}
         {...register('password')}
       />

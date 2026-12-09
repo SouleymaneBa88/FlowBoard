@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { signUp } from './api'
+import { PasswordChecklist } from './PasswordChecklist'
+import { isPasswordPwned } from './password'
 import { signupSchema, type SignupValues } from './schemas'
 
 /**
@@ -16,11 +18,20 @@ export function SignupForm() {
   const {
     register,
     handleSubmit,
+    control,
+    setError,
     formState: { errors, isSubmitting },
-  } = useForm<SignupValues>({ resolver: zodResolver(signupSchema) })
+  } = useForm<SignupValues>({ resolver: zodResolver(signupSchema), mode: 'onTouched' })
+  const password = useWatch({ control, name: 'password' }) ?? ''
 
   async function onSubmit(values: SignupValues) {
     setServerError(undefined)
+    if (await isPasswordPwned(values.password)) {
+      setError('password', {
+        message: 'Ce mot de passe apparaît dans une fuite de données connue. Choisis-en un autre.',
+      })
+      return
+    }
     try {
       const { needsEmailConfirmation } = await signUp(values)
       if (needsEmailConfirmation) setConfirmationSentTo(values.email)
@@ -40,20 +51,28 @@ export function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-      <Input label="Nom complet" autoComplete="name" error={errors.fullName?.message} {...register('fullName')} />
-      <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+      <Input label="Nom complet" autoComplete="name" maxLength={80} error={errors.fullName?.message} {...register('fullName')} />
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        spellCheck={false}
+        maxLength={254}
+        error={errors.email?.message} {...register('email')} />
       <Input
         label="Mot de passe"
         type="password"
         autoComplete="new-password"
-        hint="8 caractères minimum."
+        maxLength={128}
         error={errors.password?.message}
         {...register('password')}
       />
+      <PasswordChecklist password={password} />
       <Input
         label="Confirmer le mot de passe"
         type="password"
         autoComplete="new-password"
+        maxLength={128}
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />

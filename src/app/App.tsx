@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '@/components/ui/Button'
 
 /** Couleurs de marque à afficher : nom lisible + classe Tailwind générée par nos tokens. */
 const BRAND_COLORS = [
@@ -37,13 +38,9 @@ export function App() {
           <h1 className="text-3xl font-semibold">FlowBoard</h1>
           <p className="text-text-muted">Design tokens · atelier 01</p>
         </div>
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="rounded-md bg-primary-hover px-4 py-2 font-semibold text-on-primary"
-        >
+        <Button variant="secondary" onClick={toggleTheme}>
           {isDark ? '☀️ Mode clair' : '🌙 Mode sombre'}
-        </button>
+        </Button>
       </header>
 
       <section className="space-y-4">

@@ -45,11 +45,16 @@ export function SignupForm() {
   if (confirmationSentTo) {
     return (
       <div className="flex flex-col gap-4">
+        {/* Message volontairement prudent : si l'adresse a déjà un compte confirmé, Supabase répond
+            « succès » sans rien envoyer (anti-énumération). On ne promet donc pas un email à coup sûr. */}
         <Alert tone="success">
-          Compte créé ! Un lien de confirmation a été envoyé à <strong className="font-medium">{confirmationSentTo}</strong>.
-          Clique dessus, puis connecte-toi.
+          Vérifie ta boîte <strong className="font-medium">{confirmationSentTo}</strong> : si cette adresse n'a pas
+          encore de compte confirmé, un lien de confirmation vient d'y être envoyé.
         </Alert>
-        <p className="text-sm text-text-muted">Rien reçu après quelques minutes ? Regarde dans tes spams, ou renvoie l'email.</p>
+        <p className="text-sm text-text-muted">
+          Tu as déjà un compte ? Connecte-toi directement. Rien reçu après quelques minutes ? Regarde dans tes
+          spams, ou renvoie l'email.
+        </p>
         <ResendConfirmationButton email={confirmationSentTo} startWithCooldown />
         <button
           type="button"

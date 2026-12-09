@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { signIn } from './api'
@@ -28,7 +29,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
       <Input
         label="Email"
         type="email"
@@ -44,12 +45,8 @@ export function LoginForm() {
         error={errors.password?.message}
         {...register('password')}
       />
-      {serverError && (
-        <p role="alert" className="rounded-md border border-danger px-3 py-2 text-sm text-danger-text">
-          {serverError}
-        </p>
-      )}
-      <Button type="submit" size="lg" isLoading={isSubmitting}>
+      {serverError && <Alert>{serverError}</Alert>}
+      <Button type="submit" size="lg" className="mt-1" isLoading={isSubmitting}>
         Se connecter
       </Button>
     </form>

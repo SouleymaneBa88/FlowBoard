@@ -7,17 +7,29 @@
 
 /*
  * Mode sombre piloté par la classe .dark sur <html> (et non par le réglage
- * du système) : l'utilisateur pourra choisir son thème avec un bouton.
- * Permet d'écrire `dark:...` dans les classes si un cas particulier l'exige.
+ * du système) : l'utilisateur choisit son thème avec un bouton.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-bg);
     color: var(--color-text);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Chiffres de même largeur : les compteurs ne « sautent » pas. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--color-emerald);
+    color: var(--color-ink);
   }
 
   /*
@@ -29,8 +41,25 @@
     outline-offset: 2px;
   }
 
+  /* Barres de défilement fines, discrètes et assorties au thème. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+
   /* Bloque le défilement de la page tant qu'une modale est ouverte. */
   body:has(dialog[open]) {
     overflow: hidden;
+  }
+
+  /* Respecte le réglage « réduire les animations » du système. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

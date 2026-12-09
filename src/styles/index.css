@@ -1,7 +1,31 @@
 /*
  * Feuille de style globale de FlowBoard.
  * Tailwind v4 se configure directement en CSS (plus de tailwind.config.js).
- * Les tokens du design system (couleurs, espacements, arrondis) seront
- * ajoutés ici pendant l'atelier 01.
  */
 @import 'tailwindcss';
+@import './tokens.css';
+
+/*
+ * Mode sombre piloté par la classe .dark sur <html> (et non par le réglage
+ * du système) : l'utilisateur pourra choisir son thème avec un bouton.
+ * Permet d'écrire `dark:...` dans les classes si un cas particulier l'exige.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+   * Focus visible partout (règle UX : « tout fonctionne au clavier »).
+   * :focus-visible ne s'affiche qu'à la navigation clavier, pas au clic souris.
+   */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

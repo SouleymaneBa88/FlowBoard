@@ -2,7 +2,7 @@
 
 Application de gestion de projets au format Kanban, construite pour apprendre React sur un vrai produit : interface soignée, expérience accessible et code documenté.
 
-> 🚧 Projet en cours de construction (atelier 01 / 08).
+> 🚧 Projet en cours de construction (atelier 03 / 08).
 
 ## Stack
 
@@ -10,7 +10,10 @@ React 19 · TypeScript · Vite · Tailwind CSS · Storybook · React Router · Z
 
 ## Démarrer
 
+Prérequis : un projet [Supabase](https://supabase.com) (gratuit).
+
 ```bash
+cp .env.example .env.local   # puis renseigner l'URL et la clé publique Supabase
 npm install
 npm run dev               # serveur de développement : http://localhost:5173
 npm run build             # build de production
@@ -42,3 +45,8 @@ src/
 ├── styles/       # CSS global et tokens
 └── types/        # types partagés
 ```
+
+## Documentation
+
+- [Routes](docs/routes.md)
+- Décisions d'architecture (ADR) : [0001 · Supabase et Zustand](docs/adr/0001-supabase-zustand.md)

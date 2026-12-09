@@ -4,13 +4,14 @@ Définies dans [`src/app/router.tsx`](../src/app/router.tsx) avec React Router (
 
 | URL | Page | Layout | Accès | Description |
 |---|---|---|---|---|
-| `/` | `DashboardPage` | `AppLayout` | privé* | Vue d'ensemble et statistiques |
-| `/boards` | `BoardsPage` | `AppLayout` | privé* | Liste des tableaux |
-| `/boards/:boardId` | `BoardPage` | `AppLayout` | privé* | Un tableau Kanban (`boardId` lu avec `useParams`) |
+| `/` | `DashboardPage` | `AppLayout` | privé | Vue d'ensemble et statistiques |
+| `/boards` | `BoardsPage` | `AppLayout` | privé | Liste des tableaux |
+| `/boards/:boardId` | `BoardPage` | `AppLayout` | privé | Un tableau Kanban (`boardId` lu avec `useParams`) |
 | `/login` | `LoginPage` | aucun | public | Connexion / inscription |
 | `*` | `NotFoundPage` | aucun | public | 404 : retour à la page précédente ou au dashboard |
 
-\* La protection des pages privées (redirection vers `/login`) arrive à l'atelier 03.
+Les routes privées sont enveloppées par `ProtectedRoute` : sans session, redirection vers `/login`,
+puis retour à la page demandée après connexion.
 
 ## Layout
 

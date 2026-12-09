@@ -15,14 +15,18 @@ export async function signIn({ email, password }: LoginValues) {
   if (error) throw new Error(toFrenchMessage(error.message))
 }
 
-/** Crée un compte et enregistre le nom complet dans les métadonnées de l'utilisateur. */
+/**
+ * Crée un compte et enregistre le nom complet dans les métadonnées de l'utilisateur.
+ * @returns `needsEmailConfirmation` : vrai si Supabase exige de confirmer l'email avant connexion.
+ */
 export async function signUp({ fullName, email, password }: SignupValues) {
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: { full_name: fullName } },
   })
   if (error) throw new Error(toFrenchMessage(error.message))
+  return { needsEmailConfirmation: !data.session }
 }
 
 /** Déconnecte l'utilisateur. */

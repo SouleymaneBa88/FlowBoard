@@ -1,6 +1,8 @@
-import { LayoutDashboard, Moon, PanelLeftClose, PanelLeftOpen, SquareKanban, Sun } from 'lucide-react'
+import { LayoutDashboard, LogOut, Moon, PanelLeftClose, PanelLeftOpen, SquareKanban, Sun } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/Button'
+import { signOut } from '@/features/auth/api'
+import { useAuthStore } from '@/features/auth/authStore'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/cn'
 
@@ -25,6 +27,8 @@ export interface SidebarProps {
  */
 export function Sidebar({ collapsed = false, onToggleCollapse, onNavigate }: SidebarProps) {
   const { theme, toggleTheme } = useTheme()
+  const user = useAuthStore((state) => state.user)
+  const displayName = (user?.user_metadata.full_name as string | undefined) ?? user?.email ?? ''
   const ThemeIcon = theme === 'dark' ? Sun : Moon
   const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose
 
@@ -82,6 +86,22 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onNavigate }: Sid
             <span className={cn(collapsed && 'sr-only')}>{collapsed ? 'Déplier le menu' : 'Replier le menu'}</span>
           </Button>
         )}
+
+        <div className={cn('mt-2 flex items-center gap-2 border-t border-border pt-3', collapsed && 'flex-col')}>
+          <div
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-hover text-sm font-semibold text-on-primary"
+            aria-hidden="true"
+          >
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+          <div className={cn('min-w-0 flex-1', collapsed && 'sr-only')}>
+            <p className="truncate text-sm font-semibold">{displayName}</p>
+            <p className="truncate text-xs text-text-muted">{user?.email}</p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={signOut} aria-label="Se déconnecter" title="Se déconnecter">
+            <LogOut className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
     </nav>
   )

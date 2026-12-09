@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { LogoMark } from '@/components/brand/Logo'
 import { useAuthStore } from './authStore'
 
 /**
@@ -12,7 +13,7 @@ export function ProtectedRoute() {
   if (status === 'loading') {
     return (
       <div role="status" className="flex min-h-dvh items-center justify-center">
-        <span className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden="true" />
+        <LogoMark className="h-12 animate-pulse text-text" />
         <span className="sr-only">Chargement de la session…</span>
       </div>
     )

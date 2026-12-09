@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Confirme ton adresse email</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F7F6F2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F7F6F2;">
+<tr>
+<td align="center" style="padding:40px 16px;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+
+<!-- Logo -->
+<tr>
+<td style="padding:0 0 24px 4px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td valign="bottom" style="padding-right:12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td valign="bottom" style="padding:0 2px 0 3px;"><div style="width:3px;height:5px;background-color:#0A0C0B;border-radius:2px;"></div></td>
+<td valign="bottom" style="padding:0 2px;"><div style="width:3px;height:10px;background-color:#0A0C0B;border-radius:2px;"></div></td>
+<td valign="bottom" style="padding:0 2px;"><div style="width:3px;height:14px;background-color:#0A0C0B;border-radius:2px;"></div></td>
+<td valign="bottom" style="padding:0 2px;"><div style="width:3px;height:19px;background-color:#0A0C0B;border-radius:2px;"></div></td>
+<td valign="bottom" style="padding:0 2px;"><div style="width:3px;height:24px;background-color:#0A0C0B;border-radius:2px;"></div></td>
+<td valign="bottom" style="padding:0 3px 0 2px;"><div style="width:3px;height:28px;background-color:#3FB68B;border-radius:2px;"></div></td>
+</tr>
+<tr>
+<td colspan="6" style="padding-top:2px;"><div style="width:36px;height:18px;background-color:#0A0C0B;border-radius:0 0 18px 18px;"></div></td>
+</tr>
+</table>
+</td>
+<td valign="middle" style="font-family:'Jost','Helvetica Neue',Arial,sans-serif;">
+<div style="font-size:17px;font-weight:500;letter-spacing:3px;color:#141816;line-height:1;">FLOW<span style="color:#1D5C3A;">BOARD</span></div>
+<div style="font-size:10px;letter-spacing:2px;color:#5B6660;line-height:1;padding-top:6px;">PAR SOULEYMANE BA</div>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+
+<!-- Carte -->
+<tr>
+<td style="background-color:#FFFFFF;border:1px solid #E4E1D8;border-radius:16px;padding:40px 36px;font-family:'Jost','Helvetica Neue',Arial,sans-serif;color:#141816;">
+<h1 style="margin:0 0 16px;font-size:26px;line-height:1.25;font-weight:500;letter-spacing:-0.3px;color:#141816;">Confirme ton adresse email</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#141816;">Bonjour {{ if .Data.full_name }}{{ .Data.full_name }}{{ else }}et bienvenue{{ end }},</p>
+<p style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#5B6660;">Il ne reste qu'une étape pour activer ton compte FlowBoard : confirme que <strong style="color:#141816;font-weight:500;">{{ .Email }}</strong> est bien ton adresse.</p>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="border-radius:10px;background-color:#1D5C3A;">
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:14px 28px;font-family:'Jost','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:500;letter-spacing:0.3px;color:#F3F0E8;text-decoration:none;border-radius:10px;">Confirmer mon adresse</a>
+</td>
+</tr>
+</table>
+
+<p style="margin:28px 0 8px;font-size:13px;line-height:1.6;color:#5B6660;">Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :</p>
+<p style="margin:0;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email" style="color:#1D5C3A;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email</a></p>
+
+<div style="height:1px;background-color:#E4E1D8;margin:32px 0 20px;line-height:1px;font-size:1px;">&nbsp;</div>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#5B6660;">Ce lien n'est valable que pendant une durée limitée. Si tu n'as pas créé de compte FlowBoard, ignore simplement cet email : aucun compte ne sera activé.</p>
+</td>
+</tr>
+
+<!-- Pied -->
+<tr>
+<td align="center" style="padding:24px 16px 0;font-family:'Jost','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.6;color:#5B6660;">
+FlowBoard · conçu par <span style="letter-spacing:1px;color:#141816;">SOULEYMANE <span style="color:#1D5C3A;">BA</span></span>
+</td>
+</tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+</body>
+</html>

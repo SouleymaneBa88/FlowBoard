@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { cn } from '@/lib/cn'
 import { Button } from './Button'
@@ -47,8 +48,7 @@ export function Modal({ open, onClose, title, description, children, footer, cla
     if (!open && dialog.open) dialog.close()
   }, [open])
 
-  // Échap : on empêche le navigateur de fermer seul, et on laisse le parent décider
-  // (sinon React croirait la modale encore ouverte).
+  // Échap : on laisse le parent décider (sinon React croirait la modale encore ouverte).
   function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault()
     onClose()
@@ -67,14 +67,14 @@ export function Modal({ open, onClose, title, description, children, footer, cla
       onCancel={handleCancel}
       onClick={handleBackdropClick}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface p-0 text-text shadow-raised',
-        'backdrop:bg-black/50',
+        'm-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface p-0 text-text shadow-raised',
+        'open:animate-pop backdrop:bg-ink/60 backdrop:backdrop-blur-sm',
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-4 p-4">
+      <div className="flex items-start justify-between gap-4 p-6 pb-4">
         <div className="flex flex-col gap-1">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className="text-xl font-medium tracking-tight">
             {title}
           </h2>
           {description && (
@@ -83,15 +83,17 @@ export function Modal({ open, onClose, title, description, children, footer, cla
             </p>
           )}
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fermer">
-          ✕
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fermer" className="-mt-1 -mr-2">
+          <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
 
-      {children && <div className="px-4 pb-4">{children}</div>}
+      {children && <div className="px-6 pb-6">{children}</div>}
 
       {footer && (
-        <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3">{footer}</div>
+        <div className="flex items-center justify-end gap-2 rounded-b-2xl border-t border-border bg-surface-muted/50 px-6 py-4">
+          {footer}
+        </div>
       )}
     </dialog>
   )

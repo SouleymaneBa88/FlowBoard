@@ -1,8 +1,10 @@
-import { ArrowLeft } from 'lucide-react'
+import { ChevronRight, Inbox } from 'lucide-react'
 import { Link, useParams } from 'react-router'
-import { Button } from '@/components/ui/Button'
-import { Skeleton } from '@/components/ui/Skeleton'
-import { useBoard } from '@/features/boards/hooks'
+
+import { PageHeader } from '@/components/layout/PageHeader'
+import { MemberStack } from '@/features/boards/BoardMeta'
+import { findMockBoard } from '@/features/boards/mockBoards'
+import { cn } from '@/lib/cn'
 
 /** Un tableau Kanban : colonnes réelles (les cartes arrivent à l'atelier 05). */
 export function BoardPage() {

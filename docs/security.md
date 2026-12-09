@@ -11,6 +11,7 @@
 | Mots de passe ayant fuité | Vérification Have I Been Pwned (k-anonymat : 5 caractères d'empreinte SHA-1 envoyés, jamais le mot de passe) | `password.ts` |
 | Force brute / bourrage d'identifiants | Rate limits Supabase Auth, bouton bloqué pendant l'envoi, message « trop de tentatives » ; CAPTCHA en option | dashboard Supabase, `api.ts` |
 | Énumération de comptes | Messages génériques (« Email ou mot de passe incorrect », « Impossible de créer le compte… ») | `api.ts` |
+| Renvoi d'email abusif | Bouton « Renvoyer l'email » bloqué 60 s entre deux envois, réponse identique que le compte existe ou non ; rate limit Supabase côté serveur | `ResendConfirmationButton.tsx`, `api.ts` |
 | Entrées malformées / trop longues | Zod `strictObject` (clés inconnues refusées), normalisation (trim, minuscules), longueurs max, liste blanche de caractères pour le nom | `schemas.ts`, `maxLength` des champs |
 | XSS | React échappe tout le texte affiché ; aucun `dangerouslySetInnerHTML` ; CSP stricte (scripts du site uniquement + empreinte du script de thème) | `vercel.json` |
 | Vol de session après XSS | CSP + jetons courts rafraîchis automatiquement ; déconnexion **globale** (révoque tous les appareils) | `lib/supabase.ts`, `api.ts` |
@@ -50,6 +51,15 @@ npx supabase config push           # appliquer
 - [ ] *Confirm email* : **activé** en production (désactivable en développement)
 - [ ] *Secure email change* : activé
 - [ ] *Leaked password protection* : activé si disponible sur ton plan
+
+**Authentication → Emails → SMTP Settings**
+- [ ] *Custom SMTP* : **activé** (Gmail avec mot de passe d'application, Brevo…). Sans lui, Supabase n'envoie
+  les emails qu'aux membres de l'organisation, quelques-uns par heure.
+
+**Authentication → Emails → Templates → Confirm signup**
+- [ ] Corps : coller [`docs/email-templates/confirm-signup.html`](email-templates/confirm-signup.html).
+  Son lien `{{ .SiteURL }}/auth/confirm?token_hash=…` fonctionne sur n'importe quel appareil
+  (le lien par défaut, en PKCE, ne marche que dans le navigateur de l'inscription).
 
 **Authentication → URL Configuration**
 - [ ] *Site URL* : `http://localhost:5173` (puis l'URL Vercel en production)

@@ -1,0 +1,7 @@
+/*
+ * Feuille de style globale de FlowBoard.
+ * Tailwind v4 se configure directement en CSS (plus de tailwind.config.js).
+ * Les tokens du design system (couleurs, espacements, arrondis) seront
+ * ajoutés ici pendant l'atelier 01.
+ */
+@import 'tailwindcss';

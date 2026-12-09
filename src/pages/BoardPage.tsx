@@ -1,45 +1,69 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { useBoard } from '@/features/boards/hooks'
 
-const COLUMNS = [
-  { title: 'À faire', dot: 'bg-danger' },
-  { title: 'En cours', dot: 'bg-warning' },
-  { title: 'Terminé', dot: 'bg-success' },
-]
-
-/** Un tableau Kanban (colonnes et cartes réelles aux ateliers 04 et 05). */
+/** Un tableau Kanban : colonnes réelles (les cartes arrivent à l'atelier 05). */
 export function BoardPage() {
-  // Lit le segment dynamique de l'URL : /boards/:boardId
-  const { boardId } = useParams()
+  const { boardId = '' } = useParams()
+  const { data: board, isPending, isError, refetch } = useBoard(boardId)
 
   return (
     <>
-      <title>{`${boardId} · FlowBoard`}</title>
+      <title>{board ? `${board.title} · FlowBoard` : 'Tableau · FlowBoard'}</title>
       <div className="space-y-6">
-        <header className="space-y-2">
-          <Link to="/boards" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Tous les tableaux
-          </Link>
-          <h1 className="text-2xl font-semibold">{boardId}</h1>
-        </header>
-        <div className="flex gap-4 overflow-x-auto pb-2">
-          {COLUMNS.map((column) => (
-            <section
-              key={column.title}
-              aria-label={column.title}
-              className="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-surface-muted p-3"
-            >
-              <h2 className="flex items-center gap-2 text-sm font-semibold">
-                <span className={`size-2 rounded-full ${column.dot}`} aria-hidden="true" />
-                {column.title}
-              </h2>
-              <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-text-muted">
-                Aucune carte pour l'instant
-              </p>
-            </section>
-          ))}
-        </div>
+        <Link to="/boards" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Tous les tableaux
+        </Link>
+
+        {isPending && (
+          <div role="status" aria-label="Chargement du tableau" className="space-y-6">
+            <Skeleton className="h-8 w-64" />
+            <div className="flex gap-4">
+              {Array.from({ length: 3 }, (_, i) => (
+                <Skeleton key={i} className="h-48 w-72 shrink-0 rounded-lg" />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isError && (
+          <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-danger p-4">
+            <p className="text-danger-text">Impossible de charger ce tableau.</p>
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Réessayer
+            </Button>
+          </div>
+        )}
+
+        {!isPending && !isError && !board && (
+          <div className="space-y-2">
+            <h1 className="text-2xl font-semibold">Tableau introuvable</h1>
+            <p className="text-text-muted">Il a peut-être été supprimé, ou il ne t'appartient pas.</p>
+          </div>
+        )}
+
+        {board && (
+          <>
+            <h1 className="text-2xl font-semibold">{board.title}</h1>
+            <div className="flex gap-4 overflow-x-auto pb-2">
+              {board.columns.map((column) => (
+                <section
+                  key={column.id}
+                  aria-label={column.title}
+                  className="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-surface-muted p-3"
+                >
+                  <h2 className="text-sm font-semibold">{column.title}</h2>
+                  <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-text-muted">
+                    Aucune carte pour l'instant
+                  </p>
+                </section>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </>
   )

@@ -22,6 +22,26 @@
 | Accès aux données d'autrui (endpoints REST) | **RLS activée sur chaque table**, politiques basées sur `auth.uid()` (atelier 04) | migrations SQL |
 | Dépendances vulnérables | `npm audit` dans la CI (atelier 08) | GitHub Actions |
 
+## CSP et bibliothèques
+
+- `sonner` (toasts) injecte une balise `<style>` : elle est autorisée par son **empreinte SHA-256**
+  (plus celle de la chaîne vide, créée juste avant le remplissage), pas par `'unsafe-inline'`.
+  La version est **figée** (`2.0.8`) : en cas de mise à jour, recalculer l'empreinte et la remplacer dans `vercel.json`.
+- Le script de thème d'`index.html` est autorisé de la même façon.
+
+## Configuration as code
+
+Les réglages Auth sont décrits dans [`supabase/config.jsonc`](../supabase/config.jsonc)
+(mot de passe 12+ avec minuscule, majuscule, chiffre et symbole ; confirmation d'email ;
+changement de mot de passe sécurisé ; URLs autorisées). Application :
+
+```bash
+npx supabase login                 # une fois
+npx supabase link --project-ref <ref>
+npx supabase config diff           # voir les différences avec le projet distant
+npx supabase config push           # appliquer
+```
+
 ## Checklist du dashboard Supabase (à faire une fois)
 
 **Authentication → Providers → Email**

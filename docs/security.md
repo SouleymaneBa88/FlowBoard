@@ -36,6 +36,11 @@
 - [ ] *Custom SMTP* : **activé** (Gmail avec mot de passe d'application, Brevo…). Sans lui, Supabase n'envoie
   les emails qu'aux membres de l'organisation, quelques-uns par heure.
 
+**Authentication → Emails → Templates → Confirm signup**
+- [ ] Corps : coller [`docs/email-templates/confirm-signup.html`](email-templates/confirm-signup.html).
+  Son lien `{{ .SiteURL }}/auth/confirm?token_hash=…` fonctionne sur n'importe quel appareil
+  (le lien par défaut, en PKCE, ne marche que dans le navigateur de l'inscription).
+
 **Authentication → URL Configuration**
 - [ ] *Site URL* : `http://localhost:5173` (puis l'URL Vercel en production)
 - [ ] *Redirect URLs* : uniquement `http://localhost:5173/**` et l'URL de production. Rien d'autre.

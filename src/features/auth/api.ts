@@ -1,4 +1,4 @@
-import type { AuthError } from '@supabase/supabase-js'
+import type { AuthError, EmailOtpType } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import type { LoginValues, SignupValues } from './schemas'
 
@@ -30,6 +30,12 @@ function toSafeMessage(error: AuthError): string {
   if (error.code === 'user_already_exists' || error.code === 'email_exists') {
     return 'Impossible de créer le compte avec ces informations. Si tu as déjà un compte, connecte-toi.'
   }
+  if (error.code === 'otp_expired') {
+    return 'Ce lien a expiré ou a déjà été utilisé. Demande un nouvel email de confirmation.'
+  }
+  if (error.code === 'flow_state_not_found' || error.code === 'flow_state_expired' || error.code === 'bad_code_verifier') {
+    return 'Ce lien a expiré ou a été ouvert dans un autre navigateur. Connecte-toi, ou demande un nouvel email.'
+  }
   return 'Une erreur est survenue. Réessaie dans un instant.'
 }
 
@@ -54,6 +60,15 @@ export async function signUp({ fullName, email, password }: SignupValues) {
   })
   if (error) throw new AuthFlowError(error)
   return { needsEmailConfirmation: !data.session }
+}
+
+/**
+ * Valide le lien reçu par email (`/auth/confirm?token_hash=…&type=…`) et ouvre la session.
+ * Contrairement au code PKCE, le `token_hash` fonctionne sur n'importe quel appareil ou navigateur.
+ */
+export async function confirmEmail(tokenHash: string, type: EmailOtpType) {
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+  if (error) throw new AuthFlowError(error)
 }
 
 /**

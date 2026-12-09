@@ -5,6 +5,7 @@ import { Logo, LogoMark } from '@/components/brand/Logo'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { useAuthStore } from '@/features/auth/authStore'
+import { readCallbackError } from '@/features/auth/callbackError'
 import { GoogleButton } from '@/features/auth/GoogleButton'
 import { LoginForm } from '@/features/auth/LoginForm'
 import { SignupForm } from '@/features/auth/SignupForm'
@@ -37,9 +38,15 @@ export function LoginPage() {
   const [oauthError, setOauthError] = useState<string>()
   const { theme, toggleTheme } = useTheme()
 
-  // Retour de Google en erreur (refus, annulation…) : message générique, jamais le texte brut de l'URL.
-  const error =
-    oauthError ?? (searchParams.has('error') ? 'La connexion avec Google a échoué ou a été annulée.' : undefined)
+  // Erreur au retour d'un lien d'email ou de Google : message choisi par nous, jamais le texte brut de l'URL.
+  // Un `?code=` encore présent alors qu'aucune session n'a été ouverte = échange PKCE raté
+  // (lien expiré, ou ouvert dans un autre navigateur que celui de l'inscription).
+  const callbackError =
+    readCallbackError(location.search, location.hash) ??
+    (searchParams.has('code') && status === 'unauthenticated'
+      ? 'Ce lien a expiré ou a été ouvert dans un autre navigateur. Connecte-toi avec ton email et ton mot de passe.'
+      : undefined)
+  const error = oauthError ?? callbackError
 
   // Déjà connecté : retour à la page demandée avant la redirection, sinon au dashboard.
   if (status === 'authenticated') {

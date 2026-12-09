@@ -62,7 +62,7 @@ function ControlledExample() {
         error={error}
       />
       <p className="text-sm text-text-muted">
-        Valeur du state : <code className="font-semibold text-text">"{title}"</code>
+        Valeur du state : <code className="font-medium text-text">"{title}"</code>
       </p>
     </div>
   )

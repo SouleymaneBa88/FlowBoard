@@ -11,7 +11,7 @@ export function PasswordChecklist({ password }: { password: string }) {
         const Icon = ok ? Check : X
         return (
           <li key={rule.id} className={cn('flex items-center gap-2', ok ? 'text-text' : 'text-text-muted')}>
-            <Icon className={cn('size-4 shrink-0', ok ? 'text-success' : 'text-text-muted')} aria-hidden="true" />
+            <Icon className={cn('size-4 shrink-0', ok ? 'text-primary' : 'text-text-muted')} aria-hidden="true" />
             <span>
               {rule.label}
               <span className="sr-only">{ok ? ' : respectée' : ' : non respectée'}</span>

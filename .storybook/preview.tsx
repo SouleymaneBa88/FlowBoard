@@ -3,8 +3,8 @@ import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
 
 // Mêmes styles que l'application (voir src/main.tsx) : police, Tailwind et tokens.
-import '@fontsource/poppins/400.css'
-import '@fontsource/poppins/600.css'
+import '@fontsource/jost/400.css'
+import '@fontsource/jost/500.css'
 import '../src/styles/index.css'
 
 /**

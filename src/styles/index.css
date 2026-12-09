@@ -28,4 +28,9 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+
+  /* Bloque le défilement de la page tant qu'une modale est ouverte. */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
 }

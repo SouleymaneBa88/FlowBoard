@@ -37,6 +37,7 @@
   --color-text: #0f172a; /* texte principal */
   --color-text-muted: #64748b; /* texte secondaire */
   --color-on-primary: #ffffff; /* texte posé sur un fond primary */
+  --color-danger-text: #be123c; /* messages d'erreur : contraste AA sur fond clair */
 
   /* ── Arrondis (multiples de 4 px) ──────────────────────────── */
   --radius-sm: 4px;
@@ -67,4 +68,5 @@
   --color-border: #2a3446;
   --color-text: #f1f5f9;
   --color-text-muted: #94a3b8;
+  --color-danger-text: #fb7185; /* rouge plus clair : lisible sur fond sombre */
 }

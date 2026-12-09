@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { signUp } from './api'
 import { PasswordChecklist } from './PasswordChecklist'
+import { ResendConfirmationButton } from './ResendConfirmationButton'
 import { isPasswordPwned } from './password'
 import { signupSchema, type SignupValues } from './schemas'
 
@@ -43,10 +44,21 @@ export function SignupForm() {
 
   if (confirmationSentTo) {
     return (
-      <Alert tone="success">
-        Compte créé ! Un lien de confirmation a été envoyé à <strong className="font-medium">{confirmationSentTo}</strong>.
-        Clique dessus, puis connecte-toi.
-      </Alert>
+      <div className="flex flex-col gap-4">
+        <Alert tone="success">
+          Compte créé ! Un lien de confirmation a été envoyé à <strong className="font-medium">{confirmationSentTo}</strong>.
+          Clique dessus, puis connecte-toi.
+        </Alert>
+        <p className="text-sm text-text-muted">Rien reçu après quelques minutes ? Regarde dans tes spams, ou renvoie l'email.</p>
+        <ResendConfirmationButton email={confirmationSentTo} startWithCooldown />
+        <button
+          type="button"
+          onClick={() => setConfirmationSentTo(undefined)}
+          className="cursor-pointer self-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Ce n'est pas la bonne adresse ?
+        </button>
+      </div>
     )
   }
 

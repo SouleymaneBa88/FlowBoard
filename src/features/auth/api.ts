@@ -3,6 +3,20 @@ import { supabase } from '@/lib/supabase'
 import type { LoginValues, SignupValues } from './schemas'
 
 /**
+ * Erreur d'authentification au message lisible, qui garde le code Supabase
+ * pour que l'interface puisse réagir (ex. proposer de renvoyer l'email de confirmation).
+ */
+export class AuthFlowError extends Error {
+  readonly code: string | undefined
+
+  constructor(error: AuthError) {
+    super(toSafeMessage(error))
+    this.name = 'AuthFlowError'
+    this.code = error.code
+  }
+}
+
+/**
  * Traduit les erreurs Supabase en messages lisibles et volontairement génériques :
  * on ne révèle jamais si un email possède déjà un compte (anti-énumération).
  */
@@ -22,7 +36,7 @@ function toSafeMessage(error: AuthError): string {
 /** Connecte l'utilisateur. Lève une erreur au message lisible en cas d'échec. */
 export async function signIn({ email, password }: LoginValues) {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error) throw new Error(toSafeMessage(error))
+  if (error) throw new AuthFlowError(error)
 }
 
 /**
@@ -38,8 +52,21 @@ export async function signUp({ fullName, email, password }: SignupValues) {
       emailRedirectTo: `${window.location.origin}/login`,
     },
   })
-  if (error) throw new Error(toSafeMessage(error))
+  if (error) throw new AuthFlowError(error)
   return { needsEmailConfirmation: !data.session }
+}
+
+/**
+ * Renvoie l'email de confirmation d'inscription.
+ * La réponse est la même que l'adresse ait un compte ou non (anti-énumération).
+ */
+export async function resendConfirmation(email: string) {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: `${window.location.origin}/login` },
+  })
+  if (error) throw new AuthFlowError(error)
 }
 
 /**
@@ -51,7 +78,7 @@ export async function signInWithGoogle() {
     provider: 'google',
     options: { redirectTo: `${window.location.origin}/login` },
   })
-  if (error) throw new Error(toSafeMessage(error))
+  if (error) throw new AuthFlowError(error)
 }
 
 /** Déconnecte l'utilisateur sur tous ses appareils (révoque les jetons de rafraîchissement). */

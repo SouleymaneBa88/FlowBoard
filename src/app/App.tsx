@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { useTheme } from '@/hooks/useTheme'
 
 /** Couleurs de marque à afficher : nom lisible + classe Tailwind générée par nos tokens. */
 const BRAND_COLORS = [
@@ -19,17 +19,8 @@ const RADII = ['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl']
  * Provisoire : sera remplacée par le routeur à l'atelier 02.
  */
 export function App() {
-  const [isDark, setIsDark] = useState(false)
-
-  /**
-   * Bascule le thème. On modifie la classe de <html> directement dans le
-   * gestionnaire de clic : pas besoin de useEffect pour réagir à un clic.
-   */
-  function toggleTheme() {
-    const next = !isDark
-    document.documentElement.classList.toggle('dark', next)
-    setIsDark(next)
-  }
+  const { theme, toggleTheme } = useTheme()
+  const isDark = theme === 'dark'
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 p-4 sm:p-8">

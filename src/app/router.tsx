@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { BoardPage } from '@/pages/BoardPage'
 import { BoardsPage } from '@/pages/BoardsPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -12,12 +13,18 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
  */
 export const router = createBrowserRouter([
   {
-    path: '/',
-    Component: AppLayout,
+    // Routes privées : redirection vers /login sans session.
+    Component: ProtectedRoute,
     children: [
-      { index: true, Component: DashboardPage },
-      { path: 'boards', Component: BoardsPage },
-      { path: 'boards/:boardId', Component: BoardPage },
+      {
+        path: '/',
+        Component: AppLayout,
+        children: [
+          { index: true, Component: DashboardPage },
+          { path: 'boards', Component: BoardsPage },
+          { path: 'boards/:boardId', Component: BoardPage },
+        ],
+      },
     ],
   },
   { path: '/login', Component: LoginPage },

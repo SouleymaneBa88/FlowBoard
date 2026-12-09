@@ -1,94 +1,85 @@
-import { Search, SearchX } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
-import { Link } from 'react-router'
-import { PageHeader } from '@/components/layout/PageHeader'
-import { Card } from '@/components/ui/Card'
-import { Input } from '@/components/ui/Input'
-import { BoardProgress, MemberStack } from '@/features/boards/BoardMeta'
-import { MOCK_BOARDS } from '@/features/boards/mockBoards'
-import { cn } from '@/lib/cn'
+import { Plus, SquareKanban } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { BoardCard, BoardCardSkeleton } from '@/features/boards/BoardCard'
+import { BoardFormModal } from '@/features/boards/BoardFormModal'
+import type { BoardWithCount } from '@/features/boards/api'
+import { useBoards, useDeleteBoardWithUndo } from '@/features/boards/hooks'
 
-/** Compare sans tenir compte des majuscules ni des accents (« refonte » trouve « Refonte »). */
-const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-
-/** Liste des tableaux de l'utilisateur, avec recherche instantanée. */
+/** Liste des tableaux : chargement (skeletons), vide, erreur, ou grille de cartes. */
 export function BoardsPage() {
-  const [query, setQuery] = useState('')
-  const deferredQuery = useDeferredValue(query)
-  const boards = MOCK_BOARDS.filter((board) =>
-    normalize(`${board.title} ${board.description}`).includes(normalize(deferredQuery.trim())),
-  )
+  const { data: boards, isPending, isError, refetch } = useBoards()
+  const { deleteWithUndo } = useDeleteBoardWithUndo()
+  const [modal, setModal] = useState<{ open: boolean; board?: BoardWithCount }>({ open: false })
+
+  const openCreate = () => setModal({ open: true })
 
   return (
     <>
       <title>Tableaux · FlowBoard</title>
-      <div className="space-y-8">
-        <PageHeader
-          eyebrow="Espace de travail"
-          title="Tableaux"
-          description="Choisis un tableau pour voir et organiser ses cartes."
-        />
-
-        <div className="max-w-sm">
-          <Input
-            label="Rechercher un tableau"
-            hideLabel
-            type="search"
-            placeholder="Rechercher un tableau…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            leadingIcon={<Search />}
-          />
-        </div>
-
-        <p className="sr-only" role="status">
-          {`${boards.length} tableau${boards.length > 1 ? 'x' : ''} affiché${boards.length > 1 ? 's' : ''}`}
-        </p>
-
-        {boards.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong px-6 py-16 text-center">
-            <SearchX className="size-8 text-text-muted" aria-hidden="true" />
-            <p className="font-medium">Aucun tableau ne correspond à « {query} »</p>
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="cursor-pointer text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Effacer la recherche
-            </button>
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold">Tableaux</h1>
+            <p className="text-text-muted">Choisis un tableau pour voir ses cartes.</p>
           </div>
-        ) : (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {boards.map((board, index) => (
-              <li key={board.id} className="animate-enter" style={{ animationDelay: `${index * 60}ms` }}>
-                <Card
-                  interactive
-                  className="relative flex h-full flex-col overflow-hidden has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary"
-                >
-                  <div className={cn('h-1.5', board.color)} aria-hidden="true" />
-                  <div className="flex flex-1 flex-col gap-2 p-5">
-                    <h2 className="text-lg font-medium tracking-tight">
-                      <Link to={`/boards/${board.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-                        {board.title}
-                      </Link>
-                    </h2>
-                    <p className="text-sm text-text-muted">{board.description}</p>
-                  </div>
-                  <div className="space-y-4 border-t border-border px-5 py-4">
-                    <BoardProgress done={board.done} total={board.cards} />
-                    <div className="flex items-center justify-between">
-                      <MemberStack members={board.members} />
-                      <span className="text-xs text-text-muted">
-                        {board.done}/{board.cards} cartes
-                      </span>
-                    </div>
-                  </div>
-                </Card>
+          <Button onClick={openCreate}>
+            <Plus className="size-4" aria-hidden="true" />
+            Nouveau tableau
+          </Button>
+        </header>
+
+        {isPending && (
+          <div role="status" aria-label="Chargement des tableaux">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }, (_, i) => (
+                <li key={i}>
+                  <BoardCardSkeleton />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {isError && (
+          <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-danger p-4">
+            <p className="text-danger-text">Impossible de charger tes tableaux. Vérifie ta connexion.</p>
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Réessayer
+            </Button>
+          </div>
+        )}
+
+        {boards && boards.length === 0 && (
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
+            <SquareKanban className="size-10 text-text-muted" aria-hidden="true" />
+            <h2 className="font-semibold">Aucun tableau pour l'instant</h2>
+            <p className="max-w-sm text-sm text-text-muted">
+              Un tableau regroupe les cartes d'un projet, réparties en colonnes « À faire », « En cours » et « Terminé ».
+            </p>
+            <Button onClick={openCreate}>
+              <Plus className="size-4" aria-hidden="true" />
+              Créer mon premier tableau
+            </Button>
+          </div>
+        )}
+
+        {boards && boards.length > 0 && (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {boards.map((board) => (
+              <li key={board.id}>
+                <BoardCard
+                  board={board}
+                  onEdit={(b) => setModal({ open: true, board: b })}
+                  onDelete={deleteWithUndo}
+                />
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      <BoardFormModal open={modal.open} board={modal.board} onClose={() => setModal({ open: false })} />
     </>
   )
 }

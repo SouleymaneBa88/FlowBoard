@@ -1,5 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { create } from 'zustand'
+import { queryClient } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 
 /** `loading` tant que la session n'a pas été lue au démarrage. */
@@ -26,8 +27,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
   status: 'loading',
 
   init: () => {
-    const apply = (session: Session | null) =>
+    const apply = (session: Session | null) => {
+      // Déconnexion ou changement de compte : on vide le cache pour ne jamais afficher
+      // les données de l'utilisateur précédent.
+      if (useAuthStore.getState().user?.id !== session?.user.id) queryClient.clear()
       set({ session, user: session?.user ?? null, status: session ? 'authenticated' : 'unauthenticated' })
+    }
 
     supabase.auth.getSession().then(({ data }) => apply(data.session))
     const { data } = supabase.auth.onAuthStateChange((_event, session) => apply(session))

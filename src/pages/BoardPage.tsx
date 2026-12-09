@@ -1,73 +1,71 @@
 import { ChevronRight, Inbox } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+
 import { PageHeader } from '@/components/layout/PageHeader'
 import { MemberStack } from '@/features/boards/BoardMeta'
 import { findMockBoard } from '@/features/boards/mockBoards'
 import { cn } from '@/lib/cn'
 
-const COLUMNS = [
-  { title: 'À faire', dot: 'bg-danger' },
-  { title: 'En cours', dot: 'bg-warning' },
-  { title: 'Terminé', dot: 'bg-success' },
-]
-
-/** Un tableau Kanban (colonnes et cartes réelles aux ateliers 04 et 05). */
+/** Un tableau Kanban : colonnes réelles (les cartes arrivent à l'atelier 05). */
 export function BoardPage() {
-  // Lit le segment dynamique de l'URL : /boards/:boardId
-  const { boardId } = useParams()
-  const board = findMockBoard(boardId)
-  const title = board?.title ?? boardId ?? 'Tableau'
+  const { boardId = '' } = useParams()
+  const { data: board, isPending, isError, refetch } = useBoard(boardId)
 
   return (
     <>
-      <title>{`${title} · FlowBoard`}</title>
-      <div className="space-y-8">
-        <PageHeader
-          eyebrow={
-            <nav aria-label="Fil d'Ariane">
-              <ol className="flex items-center gap-1.5">
-                <li>
-                  <Link to="/boards" className="transition-colors hover:text-text">
-                    Tableaux
-                  </Link>
-                </li>
-                <li aria-hidden="true">
-                  <ChevronRight className="size-3" />
-                </li>
-                <li aria-current="page" className="truncate text-text">
-                  {title}
-                </li>
-              </ol>
-            </nav>
-          }
-          title={title}
-          description={board?.description}
-          actions={board && <MemberStack members={board.members} />}
-        />
+      <title>{board ? `${board.title} · FlowBoard` : 'Tableau · FlowBoard'}</title>
+      <div className="space-y-6">
+        <Link to="/boards" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Tous les tableaux
+        </Link>
 
-        <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
-          {COLUMNS.map((column) => (
-            <section
-              key={column.title}
-              aria-label={column.title}
-              className="flex w-80 shrink-0 snap-start flex-col gap-3 rounded-xl border border-border bg-surface-muted/70 p-3"
-            >
-              <h2 className="flex items-center justify-between px-1 pt-1 text-sm font-medium">
-                <span className="flex items-center gap-2">
-                  <span className={cn('size-2 rounded-full', column.dot)} aria-hidden="true" />
-                  {column.title}
-                </span>
-                <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-text-muted">
-                  0<span className="sr-only"> carte</span>
-                </span>
-              </h2>
-              <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border-strong px-4 py-10 text-center">
-                <Inbox className="size-5 text-text-muted" aria-hidden="true" />
-                <p className="text-sm text-text-muted">Aucune carte pour l'instant</p>
-              </div>
-            </section>
-          ))}
-        </div>
+        {isPending && (
+          <div role="status" aria-label="Chargement du tableau" className="space-y-6">
+            <Skeleton className="h-8 w-64" />
+            <div className="flex gap-4">
+              {Array.from({ length: 3 }, (_, i) => (
+                <Skeleton key={i} className="h-48 w-72 shrink-0 rounded-lg" />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isError && (
+          <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-danger p-4">
+            <p className="text-danger-text">Impossible de charger ce tableau.</p>
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Réessayer
+            </Button>
+          </div>
+        )}
+
+        {!isPending && !isError && !board && (
+          <div className="space-y-2">
+            <h1 className="text-2xl font-semibold">Tableau introuvable</h1>
+            <p className="text-text-muted">Il a peut-être été supprimé, ou il ne t'appartient pas.</p>
+          </div>
+        )}
+
+        {board && (
+          <>
+            <h1 className="text-2xl font-semibold">{board.title}</h1>
+            <div className="flex gap-4 overflow-x-auto pb-2">
+              {board.columns.map((column) => (
+                <section
+                  key={column.id}
+                  aria-label={column.title}
+                  className="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-surface-muted p-3"
+                >
+                  <h2 className="text-sm font-semibold">{column.title}</h2>
+                  <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-text-muted">
+                    Aucune carte pour l'instant
+                  </p>
+                </section>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </>
   )
